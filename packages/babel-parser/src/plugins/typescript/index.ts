@@ -2239,6 +2239,15 @@ export default (superClass: ClassWithMixin<typeof Parser, IJSXParserMixin>) =>
         const { type, value } = this.state;
         if (type === tt.string) {
           node.id = super.parseStringLiteral(value);
+          if (
+            this.match(tt._with) &&
+            this.lookaheadCharCode() === charCodes.leftCurlyBrace
+          ) {
+            this.next();
+            node.attributes = this.tsInType(() => this.tsParseTypeLiteral());
+            // rescan `<`, `>` because they were scanned when this.state.inType was true
+            this.reScan_lt_gt();
+          }
         } else if (tokenIsIdentifier(type)) {
           this.raise(
             TSErrors.InlineModuleDeclarationMustUseString,
